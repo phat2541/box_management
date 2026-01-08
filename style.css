@@ -1,0 +1,197 @@
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --primary-blue: #2c7be5;
+    --dark-blue: #1e3a8a; /* Deep premium blue */
+    --header-bg: #2b6cb0;
+    --success-green: #28a745;
+    --info-cyan: #17a2b8;
+    --white: #ffffff;
+    --gray-100: #f8f9fa;
+    --gray-200: #e9ecef;
+    --gray-600: #6c757d;
+    --text-color: #333;
+    --border-radius: 8px;
+    --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --transition: all 0.3s ease;
+}
+
+body {
+    font-family: 'Sarabun', sans-serif;
+    background-color: #f0f2f5;
+    color: var(--text-color);
+}
+
+/* Header */
+.main-header {
+    background: linear-gradient(135deg, var(--header-bg), var(--dark-blue));
+    color: white;
+    padding: 15px 20px;
+    box-shadow: var(--shadow-md);
+    border-radius: 0 0 8px 8px;
+    margin-bottom: 2rem;
+}
+
+.main-header h4 {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* Cards */
+.custom-card {
+    background: var(--white);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+    border: none;
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    transition: var(--transition);
+}
+
+.custom-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+/* Form Controls */
+.form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #4a5568;
+    background: #e2e8f0;
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 5px;
+}
+
+.form-control, .form-select {
+    border-radius: 6px;
+    border: 1px solid #cbd5e0;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.95rem;
+    transition: var(--transition);
+}
+
+.form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 3px rgba(44, 123, 229, 0.15);
+    border-color: var(--primary-blue);
+}
+
+.form-control:read-only {
+    background-color: #f8fafc;
+    color: #718096;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 6px;
+    padding: 0.5rem 1.2rem;
+    font-weight: 500;
+    transition: var(--transition);
+    border: none;
+}
+
+.btn-add {
+    background-color: var(--success-green);
+    color: white;
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+}
+
+.btn-add:hover {
+    background-color: #218838;
+    transform: translateY(-1px);
+    color: white;
+}
+
+.btn-pending {
+    background-color: var(--info-cyan);
+    color: white;
+    box-shadow: 0 2px 4px rgba(23, 162, 184, 0.3);
+}
+
+.btn-pending:hover {
+    background-color: #138496;
+    transform: translateY(-1px);
+    color: white;
+}
+
+.btn-space {
+    background-color: white;
+    color: var(--text-color);
+    border: 1px solid #dee2e6;
+}
+
+.btn-save {
+    background-color: var(--success-green);
+    color: white;
+    width: 100%;
+    margin-top: 1.8rem;
+}
+
+/* Table */
+.table-container {
+    background: white;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+
+.custom-table thead {
+    background: var(--success-green); /* Using green header as requested/implied by previous designs */
+    color: white;
+}
+
+.custom-table th {
+    font-weight: 600;
+    border: none;
+    padding: 12px;
+}
+
+.custom-table td {
+    padding: 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.custom-table tr:hover {
+    background-color: #f1f8ff;
+}
+
+.badge-count {
+    background: rgba(255,255,255,0.25);
+    border-radius: 12px;
+    padding: 2px 8px;
+    margin-left: 5px;
+    font-size: 0.85em;
+}
+
+.badge-space {
+    background: #333;
+    color: white;
+    border-radius: 12px;
+    padding: 2px 8px;
+    margin-left: 5px;
+}
+
+/* Footer Action Bar */
+.footer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding: 10px;
+}
+
+/* Tabs */
+.nav-tabs .nav-link {
+    color: var(--gray-600);
+    border: none;
+    font-weight: 500;
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--primary-blue);
+    border-bottom: 3px solid var(--primary-blue);
+    background: transparent;
+}

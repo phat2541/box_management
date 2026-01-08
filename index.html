@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการกล่องเอกสาร</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <div class="main-header">
+        <div class="container">
+            <h4><i class="fas fa-box-archive me-2"></i>กล่องเอกสาร</h4>
+        </div>
+    </div>
+
+    <div class="container px-4">
+
+        <!-- Action Bar -->
+        <div class="d-flex align-items-center mb-4 gap-3 flex-wrap">
+            <button class="btn btn-add" onclick="resetForm()">
+                <i class="fas fa-plus me-1"></i> เพิ่มกล่องเอกสาร
+            </button>
+
+            <div class="ms-auto d-flex gap-3">
+                <button class="btn btn-pending" onclick="openPendingModal()">
+                    <i class="fas fa-hourglass-half me-1"></i> รอจัดส่ง <span class="badge-count"
+                        id="pendingCount">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Add Box Form (Inline) -->
+        <div class="mb-5">
+            <h5 class="mb-4"><i class="fas fa-box me-2"></i>รายละเอียดกล่องเอกสาร</h5>
+
+            <div class="custom-card mb-4">
+                <form id="boxForm">
+                    <div class="row g-3">
+                        <!-- Row 1 -->
+                        <div class="col-md-2">
+                            <label class="form-label">เบอร์กล่อง</label>
+                            <input type="text" class="form-control" id="boxNo" placeholder="ของผู้ฝาก">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">วัน เดือน ปี</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="boxDate" placeholder="dd/mm/yyyy"
+                                    onfocus="(this.type='date')" onblur="(this.type='text')">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">รหัสหน่วยงาน</label>
+                            <input type="text" class="form-control" id="orgId" placeholder="(รหัสหน่วยงาน)">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">ชื่อหน่วยงาน</label>
+                            <input type="text" class="form-control" id="orgName" placeholder="(ชื่อหน่วยงาน)">
+                        </div>
+
+                        <!-- Row 2 -->
+                        <div class="col-md-6">
+                            <label class="form-label">แผนก</label>
+                            <input type="text" class="form-control" id="dept" placeholder="เเผนก">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">เอกสาร ปี (พ.ศ.)</label>
+                            <input type="text" class="form-control" id="docYear">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">อายุจัดเก็บ (ปี)</label>
+                            <input type="number" class="form-control" id="retention">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">ปี ทำลาย (พ.ศ.)</label>
+                            <input type="text" class="form-control" id="destroyYear">
+                        </div>
+
+                        <!-- Row 3 -->
+                        <div class="col-md-8">
+                            <label class="form-label">หมายเหตุ</label>
+                            <textarea class="form-control" rows="2" id="note"></textarea>
+                        </div>
+
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="button" class="btn btn-save w-100" onclick="saveBox()">
+                                บันทึก/แก้ไข <i class="fas fa-download ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Detail Tabs -->
+            <ul class="nav nav-tabs mb-0" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="detail-tab" data-bs-toggle="tab" data-bs-target="#detail"
+                        type="button" role="tab" aria-selected="true">รายละเอียด</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="attach-tab" data-bs-toggle="tab" data-bs-target="#attach" type="button"
+                        role="tab" aria-selected="false">เอกสารแนบ</button>
+                </li>
+            </ul>
+
+            <!-- Table Section -->
+            <div class="table-container">
+                <div class="tab-content" id="myTabContent">
+                    <div class="tab-pane fade show active" id="detail" role="tabpanel">
+                        <table class="table custom-table table-hover mb-0" id="detailTable">
+                            <thead>
+                                <tr>
+                                    <th width="10%">ID</th>
+                                    <th width="20%">Box</th>
+                                    <th width="40%">Detail</th>
+                                    <th width="20%">Note</th>
+                                    <th width="10%" class="text-center">Ac</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Mock Data -->
+                                <tr>
+                                    <td>101</td>
+                                    <td>BOX-2025-001</td>
+                                    <td>เอกสารบัญชี ปี 2567</td>
+                                    <td>สำคัญมาก</td>
+                                    <td class="text-center"><button class="btn btn-sm btn-outline-primary"><i
+                                                class="fas fa-edit"></i></button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="p-3 text-center text-muted" style="background:#f8f9fa;">
+                            ทั้งหมด 1 รายการ
+                        </div>
+                        <div class="mt-3 text-end">
+                            <button class="btn btn-primary" onclick="addDetailRow()">
+                                <i class="fas fa-plus-circle me-1"></i> เพิ่มรายละเอียดเอกสาร
+                            </button>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="attach" role="tabpanel">
+                        <div class="p-4" style="background-color: #fff9e6;">
+                            <h4 class="mb-3">เอกสารแนบ</h4>
+
+                            <table class="table table-borderless mb-5" id="attachmentTable">
+                                <thead style="border-bottom: 1px solid #dee2e6;">
+                                    <tr>
+                                        <th width="5%">#</th>
+                                        <th width="30%">ชื่อ</th>
+                                        <th width="50%">รายละเอียด</th>
+                                        <th width="15%">Ac</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Rows will be added dynamically -->
+                                </tbody>
+                            </table>
+
+                            <div class="text-center mb-4">
+                                <h5 class="text-muted">ADD/EDIT : PDF,EXCEL,WORD,IMG</h5>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">รายละเอียดเอกสาร :</label>
+                                <input type="text" id="attachDesc" class="form-control" placeholder="รายละเอียดเอกสาร">
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label">Document :</label>
+                                <input type="file" id="attachFile" class="form-control"
+                                    accept=".pdf,.xlsx,.xls,.doc,.docx,image/*">
+                            </div>
+
+                            <button class="btn btn-success px-4" onclick="addAttachment()">
+                                <i class="fas fa-arrow-circle-up me-1"></i> Upload
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Shipping Modal -->
+        <div class="modal fade" id="pendingShippingModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-pending text-white" style="background-color: var(--primary-color);">
+                        <h5 class="modal-title"><i class="fas fa-shipping-fast me-2"></i>รายการรอจัดส่ง</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <table class="table table-hover" id="pendingTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>เบอร์กล่อง</th>
+                                    <th>แผนก</th>
+                                    <th>วันที่</th>
+                                    <th>หมายเหตุ</th>
+                                    <th>การจัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Pending items will be added here -->
+                            </tbody>
+                        </table>
+                        <div id="noPendingData" class="text-center p-5 text-muted">
+                            <i class="fas fa-box-open fa-3x mb-3"></i>
+                            <p>ไม่มีรายการรอจัดส่ง</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ปิด</button>
+                        <button type="button" class="btn btn-primary"
+                            onclick="confirmShipping()">ยืนยันการจัดส่ง</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Detail Modal -->
+        <div class="modal fade" id="addDetailModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header" style="background-color: #d4edda; color: #155724;">
+                        <h5 class="modal-title">เพิ่ม รายละเอียด</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <form id="detailForm">
+                            <div class="row g-3">
+                                <div class="col-md-2">
+                                    <label class="form-label text-white bg-secondary px-2 rounded">เบอร์กล่อง</label>
+                                    <input type="text" class="form-control" id="detailBoxNo">
+                                </div>
+                                <div class="col-md-10">
+                                    <label
+                                        class="form-label text-white bg-secondary px-2 rounded">รายละเอียดเอกสาร</label>
+                                    <input type="text" class="form-control" id="detailDesc">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label text-white bg-secondary px-2 rounded">หมายเหตุ</label>
+                                    <input type="text" class="form-control" id="detailNote">
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-success" onclick="saveDetail()">บันทึก <i
+                                class="fas fa-save ms-1"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Image Preview Modal -->
+    <div class="modal fade" id="imagePreviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="previewImage" src="" class="img-fluid" style="max-height: 80vh;">
+                    <p id="previewCaption" class="mt-2 text-muted"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Mock initial pending data
+        let pendingBoxes = [
+            { id: 1, boxNo: 'BOX-2024-001', dept: 'บัญชี', date: '01/01/2024', note: 'เอกสารสำคัญ' },
+            { id: 2, boxNo: 'BOX-2024-002', dept: 'HR', date: '02/01/2024', note: 'รอตรวจสอบ' },
+            { id: 3, boxNo: 'BOX-2024-003', dept: 'การตลาด', date: '03/01/2024', note: '-' },
+            { id: 4, boxNo: 'BOX-2024-004', dept: 'IT', date: '04/01/2024', note: 'อุปกรณ์' },
+            { id: 5, boxNo: 'BOX-2024-005', dept: 'จัดซื้อ', date: '05/01/2024', note: 'ใบสั่งซื้อ' },
+            { id: 6, boxNo: 'BOX-2024-006', dept: 'บัญชี', date: '06/01/2024', note: 'ภาษี' },
+            { id: 7, boxNo: 'BOX-2024-007', dept: 'บริหาร', date: '07/01/2024', note: 'ประชุม' }
+        ];
+
+        let attachments = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            updatePendingCount();
+        });
+
+        function updatePendingCount() {
+            // Assuming there's an element with id 'pendingCount' to display the number
+            const pendingCountElement = document.getElementById('pendingCount');
+            if (pendingCountElement) {
+                pendingCountElement.innerText = pendingBoxes.length;
+            }
+        }
+
+        function resetForm() {
+            const boxForm = document.getElementById('boxForm');
+            if (boxForm) {
+                boxForm.reset();
+            }
+
+            // Clear attachments
+            attachments = [];
+            const attachTableBody = document.getElementById('attachmentTable').getElementsByTagName('tbody')[0];
+            if (attachTableBody) {
+                attachTableBody.innerHTML = '';
+            }
+
+            // Scroll to form if needed
+            if (boxForm) {
+                boxForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function saveBox() {
+            // Get values
+            const boxNo = document.getElementById('boxNo').value;
+            const dept = document.getElementById('dept').value;
+            const date = document.getElementById('boxDate').value;
+            const note = document.getElementById('note').value;
+
+            if (!boxNo) {
+                alert('กรุณาระบุเบอร์กล่อง');
+                return;
+            }
+
+            // Add to pending list
+            pendingBoxes.push({
+                id: pendingBoxes.length + 1,
+                boxNo: boxNo,
+                dept: dept || '-',
+                date: date || '-',
+                note: note || '-'
+            });
+
+            // Update count
+            updatePendingCount();
+
+            // Close modal (assuming 'addBoxModal' is the ID of the modal containing this form)
+            const modalEl = document.getElementById('addBoxModal');
+            if (modalEl) {
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                if (modal) {
+                    modal.hide();
+                }
+            }
+
+            // Clear form (optional)
+            const boxForm = document.getElementById('boxForm'); // Assuming the form has id 'boxForm'
+            if (boxForm) {
+                boxForm.reset();
+            }
+
+            // Show success message (optional)
+            // alert('บันทึกข้อมูลเรียบร้อยแล้ว');
+        }
+
+        function openPendingModal() {
+            const tableBody = document.getElementById('pendingTable').getElementsByTagName('tbody')[0];
+            const noData = document.getElementById('noPendingData');
+            const pendingTable = document.getElementById('pendingTable');
+
+            tableBody.innerHTML = ''; // Clear existing rows
+
+            if (pendingBoxes.length === 0) {
+                noData.style.display = 'block';
+                pendingTable.style.display = 'none';
+            } else {
+                noData.style.display = 'none';
+                pendingTable.style.display = 'table';
+
+                pendingBoxes.forEach((item, index) => {
+                    const row = tableBody.insertRow();
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${item.boxNo}</td>
+                        <td>${item.dept}</td>
+                        <td>${item.date}</td>
+                        <td>${item.note}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button class="btn btn-outline-info" onclick="viewPendingItem(${item.id})" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-outline-warning" onclick="editPendingItem(${item.id})" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="deletePendingItem(${item.id})" title="Delete">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                });
+            }
+
+            const modal = new bootstrap.Modal(document.getElementById('pendingShippingModal'));
+            modal.show();
+        }
+
+        function viewPendingItem(id) {
+            alert('View Item ID: ' + id);
+        }
+
+        function editPendingItem(id) {
+            alert('Edit Item ID: ' + id);
+        }
+
+        function deletePendingItem(id) {
+            if (confirm('ยืนยันการลบรายการนี้?')) {
+                pendingBoxes = pendingBoxes.filter(item => item.id !== id);
+                // Refresh modal
+                openPendingModal();
+                updatePendingCount();
+            }
+        }
+
+        function confirmShipping() {
+            if (pendingBoxes.length === 0) {
+                alert('ไม่มีรายการเพื่อจัดส่ง');
+                return;
+            }
+            alert('ยืนยันการจัดส่งเรียบร้อย!');
+            // Close modal
+            const modalEl = document.getElementById('pendingShippingModal');
+            if (modalEl) {
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                if (modal) modal.hide();
+            }
+            // Clear list
+            pendingBoxes = [];
+            updatePendingCount();
+        }
+
+        function addDetailRow_OLD() {
+            // Mock function to add a row to the main detail table
+            const tableBody = document.getElementById('detailTable').getElementsByTagName('tbody')[0];
+            const row = tableBody.insertRow();
+            const randomId = Math.floor(Math.random() * 1000);
+            row.innerHTML = `
+                <td>${randomId}</td>
+                <td>BOX-NEW-${randomId}</td>
+                <td>รายละเอียดเพิ่มเติม...</td>
+                <td>-</td>
+                <td class="text-center"><button class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></button></td>
+             `;
+        }
+
+        function addAttachment() {
+            const fileInput = document.getElementById('attachFile');
+            const descInput = document.getElementById('attachDesc');
+            const tableBody = document.getElementById('attachmentTable').getElementsByTagName('tbody')[0];
+
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    const fileName = file.name;
+                    const desc = descInput.value || '-';
+                    const fileData = e.target.result;
+                    const index = attachments.length;
+
+                    // Store attachment data
+                    attachments.push({
+                        name: fileName,
+                        desc: desc,
+                        data: fileData,
+                        type: file.type
+                    });
+
+                    const row = tableBody.insertRow();
+                    row.className = "border-bottom";
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>
+                            <a href="#" class="text-decoration-none text-primary fw-bold" onclick="viewAttachment(${index}); return false;">
+                                <i class="fas fa-file-image me-1"></i> ${fileName}
+                            </a>
+                        </td>
+                        <td>${desc}</td>
+                        <td>
+                            <button class="btn btn-link text-danger btn-sm p-0" onclick="deleteAttachment(this, ${index})">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    `;
+
+                    // Reset inputs
+                    fileInput.value = '';
+                    descInput.value = '';
+                };
+
+                reader.readAsDataURL(file);
+            } else {
+                alert('กรุณาเลือกไฟล์ก่อน');
+            }
+        }
+
+        function viewAttachment(index) {
+            const attachment = attachments[index];
+            if (attachment && attachment.data) {
+                const modal = new bootstrap.Modal(document.getElementById('imagePreviewModal'));
+                document.getElementById('previewImage').src = attachment.data;
+                document.getElementById('previewCaption').innerText = attachment.desc;
+                modal.show();
+            }
+        }
+
+        function deleteAttachment(btn, index) {
+            // In a real app we might want to remove from array too, but for UI demo removing row is enough
+            // or we could mark as deleted. For now just remove row.
+            btn.closest('tr').remove();
+        }
+        function addDetailRow() {
+            // Open the new modal
+            document.getElementById('detailForm').reset();
+            const modal = new bootstrap.Modal(document.getElementById('addDetailModal'));
+            modal.show();
+        }
+
+        function saveDetail() {
+            const boxNo = document.getElementById('detailBoxNo').value;
+            const desc = document.getElementById('detailDesc').value;
+            const note = document.getElementById('detailNote').value;
+
+            if (!boxNo || !desc) {
+                alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+                return;
+            }
+
+            const tableBody = document.getElementById('detailTable').getElementsByTagName('tbody')[0];
+            const row = tableBody.insertRow();
+            // Count existing rows for simplistic ID
+            const rowUnix = Date.now();
+
+            row.innerHTML = `
+               <td>${rowUnix.toString().slice(-4)}</td>
+               <td>${boxNo}</td>
+               <td>${desc}</td>
+               <td>${note}</td>
+               <td class="text-center"><button class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></button></td>
+            `;
+
+            // Close modal
+            const modalEl = document.getElementById('addDetailModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            modal.hide();
+        }
+    </script>
+</body>
+
+</html>
